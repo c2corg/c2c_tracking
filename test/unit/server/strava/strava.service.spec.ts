@@ -1453,7 +1453,8 @@ describe('Strava Service', () => {
       `);
     });
 
-    it('converts streamset to geojson without altitude', () => {
+    // [longitude, latitude, time] would be read as an elevation: GeoJSON has no layout
+    it('converts streamset to geojson without altitude, with an elevation of 0', () => {
       const service = new StravaService();
       expect(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
@@ -1491,11 +1492,13 @@ describe('Strava Service', () => {
             [
               1,
               1,
+              0,
               2,
             ],
             [
               2,
               2,
+              0,
               3,
             ],
           ],

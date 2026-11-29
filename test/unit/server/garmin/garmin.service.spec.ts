@@ -427,9 +427,10 @@ describe('Garmin service', () => {
         date: '1970-01-01T00:00:01Z',
         deviceName: 'Garmin fenix 8',
         geojson: {
+          // no elevation: 0, and the times are kept
           coordinates: [
-            [1, 1, 0],
-            [2, 2, 0],
+            [1, 1, 0, 1],
+            [2, 2, 0, 2],
           ],
           type: 'LineString',
         },
@@ -441,8 +442,8 @@ describe('Garmin service', () => {
         date: '1970-01-01T00:00:01Z',
         geojson: {
           coordinates: [
-            [1, 1, 0],
-            [2, 2, 0],
+            [1, 1, 0, 1],
+            [2, 2, 0, 2],
           ],
           type: 'LineString',
         },

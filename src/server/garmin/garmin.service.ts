@@ -82,7 +82,7 @@ export class GarminService {
     if (!samples?.length) {
       return undefined;
     }
-    let coordinates = samples
+    const coordinates = samples
       .filter((sample) => !!sample.latitudeInDegree && !!sample.longitudeInDegree)
       .map((sample) => {
         const coord: number[] = [sample.longitudeInDegree!, sample.latitudeInDegree!, sample.elevationInMeters || 0];
@@ -91,10 +91,6 @@ export class GarminService {
         }
         return coord;
       });
-
-    if (coordinates.every(([_lng, _lat, alt]) => !alt)) {
-      coordinates = coordinates.map((coordinate) => [coordinate[0]!, coordinate[1]!, coordinate[2]!]);
-    }
 
     if (!coordinates.length) {
       return undefined;
