@@ -20,9 +20,10 @@ class GarminController {
 
   constructor() {
     const connectionUri = config.get('keyv.connectionUri');
-    // RESP2: @redis/client 6 defaults to RESP3, whose `HELLO 3` handshake Redis < 6 rejects (prod runs Redis 5); the
-    // client then reconnects forever and every store call hangs. The cast: @keyv/redis types its options for RESP3 only,
-    // but hands them to @redis/client unchanged
+    // RESP2: @redis/client 6 defaults to RESP3, whose `HELLO 3` handshake Redis < 6 rejects; the client then reconnects
+    // forever and every store call hangs. Prod now runs Redis 8, but RESP3 brings nothing to these GET/SET/DEL calls,
+    // so RESP2 stays and any Redis works. The cast: @keyv/redis types its options for RESP3 only, but hands them to
+    // @redis/client unchanged
     const redisOptions = { url: connectionUri, RESP: 2 } as unknown as KeyvRedisConnect;
     this.keyv = connectionUri
       ? createKeyv(redisOptions, { namespace: 'tracking' })
