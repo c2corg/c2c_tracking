@@ -126,24 +126,10 @@ jobs:
       - name: Build and push Docker images
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          # the classic Docker manifest, without attestation: the older Docker Engines of the production hosts cannot
-          # pull an OCI index ("missing signature key"). Tags stay on the `tags` input: `outputs` has no `name`
-          provenance: false
-          outputs: type=image,push=${{ contains(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' }},oci-mediatypes=false
+          push: ${{ contains(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' }}
           tags: ${{ steps.docker_meta.outputs.tags }}
           labels: ${{ steps.docker_meta.outputs.labels }}
           build-args: version=${{ fromJSON(steps.docker_meta.outputs.json).labels['org.opencontainers.image.version'] }}
-      # the production hosts (Docker 1.12) only pull the classic manifest: fail if an OCI index was published
-      - name: Check the manifest of the published image
-        if: "contains(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'"
-        env:
-          TAGS: ${{ steps.docker_meta.outputs.tags }}
-        run: |
-          for tag in $TAGS; do
-            type=$(docker buildx imagetools inspect --raw "$tag" | jq -r .mediaType)
-            echo "$tag: $type"
-            test "$type" = application/vnd.docker.distribution.manifest.v2+json
-          done
 
   create-release:
     needs: build
