@@ -1,4 +1,5 @@
 import { NotFoundError } from '../../errors.ts';
+import { vendorStatus } from '../../helpers/error.ts';
 import log from '../../helpers/logger.ts';
 import { expiresLater, formatWithOffset, utcDay } from '../../helpers/time.ts';
 import {
@@ -201,6 +202,30 @@ export class GarminService {
     }
   }
 
+  /*
+   * The webhooks are not signed: anyone can send one. Before deleting anything, Garmin is asked with the user's
+   * credentials whether the user really deregistered: they are refused.
+   */
+  private async isDeregistered(c2cId: number, info: GarminInfo): Promise<boolean> {
+    try {
+      if (info.accessToken && info.expiresAt && expiresLater(info.expiresAt)) {
+        await garminApi.getUserId(info.accessToken);
+      } else if (info.refreshToken) {
+        const auth = await garminApi.refreshAuth(info.refreshToken);
+        await userService.updateGarminAuth(c2cId, auth);
+      } else if (info.token && info.tokenSecret) {
+        // OAuth 1 user not migrated yet
+        await garminApi.getLegacyUserId(info.token, info.tokenSecret);
+      }
+      // the credentials still work, or there are none to ask with
+      return false;
+    } catch (error: unknown) {
+      // a refused refresh token is a 400 (invalid_grant), refused credentials a 401
+      const status = vendorStatus(error);
+      return status === 400 || status === 401;
+    }
+  }
+
   public async handleDeauthorizeWebhook(
     deregistrations: { userId: string; userAccessToken?: string }[],
   ): Promise<void> {
@@ -210,6 +235,13 @@ export class GarminService {
         promWebhookErrorsCounter.labels({ vendor: 'garmin', cause: 'user_not_found' }).inc(1);
         log.warn(
           `Garmin deauthorize webhook event for Garmin user ${userId} couldn't be processed: unable to find matching user in DB`,
+        );
+        continue;
+      }
+      if (!user.garmin || !(await this.isDeregistered(user.c2cId, user.garmin))) {
+        promWebhookErrorsCounter.labels({ vendor: 'garmin', cause: 'not_confirmed' }).inc(1);
+        log.warn(
+          `Garmin deauthorize webhook event for user ${user.c2cId} ignored: Garmin does not confirm the user deregistered`,
         );
         continue;
       }

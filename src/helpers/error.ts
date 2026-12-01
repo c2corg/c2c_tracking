@@ -25,3 +25,9 @@ export function handleExternalApiError(vendor: Vendor, message: string, error: u
   }
   throw new AppError(500, message);
 }
+
+/** Status of the vendor answer behind a failed vendor API call, `undefined` if the vendor did not answer */
+export function vendorStatus(error: unknown): number | undefined {
+  const cause = error instanceof AppError ? error.cause : error;
+  return isHttpError(cause) ? cause.status : undefined;
+}

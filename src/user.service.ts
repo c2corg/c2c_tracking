@@ -490,7 +490,7 @@ export class UserService {
     }
     if (isExcludedActivityType(activity.vendor, activity.type)) {
       // the user changed the activity to a type that is never a c2c outing
-      await this.deleteActivity(activity.vendor, activity.vendorId);
+      await this.deleteActivity(c2cId, activity.vendor, activity.vendorId);
       return;
     }
     let miniature: string | undefined;
@@ -528,14 +528,14 @@ export class UserService {
     }
   }
 
-  public async deleteActivity(vendor: Vendor, vendorId: string): Promise<void> {
+  public async deleteActivity(c2cId: number, vendor: Vendor, vendorId: string): Promise<void> {
     let miniature: string | undefined;
     try {
-      miniature = await activityRepository.getMiniatureByVendorId(vendor, vendorId);
+      miniature = await activityRepository.getMiniatureByUserAndVendorId(c2cId, vendor, vendorId);
     } catch {
       log.warn(`Failed retrieving miniature info for ${vendorId}`);
     }
-    await activityRepository.deleteByVendorId(vendor, vendorId);
+    await activityRepository.deleteByUserAndVendorId(c2cId, vendor, vendorId);
     if (miniature) {
       await this.#deleteMiniatures([miniature]);
     }

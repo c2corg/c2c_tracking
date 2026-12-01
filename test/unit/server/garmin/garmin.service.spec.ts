@@ -7,6 +7,7 @@ import { userRepository } from '../../../../src/repository/user.repository.ts';
 import { garminApi, type GarminAuth } from '../../../../src/server/garmin/garmin.api.ts';
 import { GarminService } from '../../../../src/server/garmin/garmin.service.ts';
 import { userService } from '../../../../src/user.service.ts';
+import { vendorError } from '../../../utils.ts';
 
 const AUTH: GarminAuth = {
   access_token: 'access-token',
@@ -561,10 +562,19 @@ describe('Garmin service', () => {
   });
 
   describe('handleDeauthorizeWebhook', () => {
-    it('calls garmin API then cleans DB', async () => {
+    const oauth2 = {
+      userId: 'user1',
+      accessToken: 'access_token',
+      expiresAt: 999999999999,
+      refreshToken: 'refresh_token',
+    };
+
+    it('cleans DB once Garmin refuses the credentials', async () => {
       vi.spyOn(userRepository, 'findByGarminUserId')
-        .mockResolvedValueOnce({ c2cId: 1 })
-        .mockResolvedValueOnce({ c2cId: 2 });
+        .mockResolvedValueOnce({ c2cId: 1, garmin: oauth2 })
+        .mockResolvedValueOnce({ c2cId: 2, garmin: { ...oauth2, userId: 'user2', expiresAt: 1 } });
+      vi.spyOn(garminApi, 'getUserId').mockRejectedValueOnce(vendorError(401));
+      vi.spyOn(garminApi, 'refreshAuth').mockRejectedValueOnce(vendorError(400));
       vi.spyOn(activityRepository, 'getMiniaturesByUserAndVendor')
         .mockResolvedValueOnce(['miniature1.png'])
         .mockResolvedValueOnce([]);
@@ -581,6 +591,8 @@ describe('Garmin service', () => {
       expect(userRepository.findByGarminUserId).toHaveBeenCalledTimes(2);
       expect(userRepository.findByGarminUserId).toHaveBeenNthCalledWith(1, 'user1');
       expect(userRepository.findByGarminUserId).toHaveBeenNthCalledWith(2, 'user2');
+      expect(garminApi.getUserId).toHaveBeenCalledWith('access_token');
+      expect(garminApi.refreshAuth).toHaveBeenCalledWith('refresh_token');
       expect(activityRepository.deleteByUserAndVendor).toHaveBeenCalledTimes(2);
       expect(activityRepository.deleteByUserAndVendor).toHaveBeenNthCalledWith(1, 1, 'garmin');
       expect(activityRepository.deleteByUserAndVendor).toHaveBeenNthCalledWith(2, 2, 'garmin');
@@ -589,6 +601,54 @@ describe('Garmin service', () => {
       expect(userRepository.update).toHaveBeenCalledTimes(2);
       expect(userRepository.update).toHaveBeenNthCalledWith(1, { c2cId: 1 });
       expect(userRepository.update).toHaveBeenNthCalledWith(2, { c2cId: 2 });
+    });
+
+    it('cleans DB of a legacy OAuth 1 user once Garmin refuses the credentials', async () => {
+      vi.spyOn(userRepository, 'findByGarminUserId').mockResolvedValueOnce(undefined);
+      vi.spyOn(userRepository, 'findByGarminToken').mockResolvedValueOnce({
+        c2cId: 1,
+        garmin: { token: 'user1AccessToken', tokenSecret: 'user1TokenSecret' },
+      });
+      vi.spyOn(garminApi, 'getLegacyUserId').mockRejectedValueOnce(vendorError(401));
+      vi.spyOn(activityRepository, 'getMiniaturesByUserAndVendor').mockResolvedValueOnce([]);
+      vi.spyOn(activityRepository, 'deleteByUserAndVendor').mockImplementation(() => Promise.resolve());
+      vi.spyOn(userRepository, 'update').mockImplementation((user) => Promise.resolve(user));
+
+      const service = new GarminService();
+      await service.handleDeauthorizeWebhook([{ userId: 'user1', userAccessToken: 'user1AccessToken' }]);
+
+      expect(garminApi.getLegacyUserId).toHaveBeenCalledWith('user1AccessToken', 'user1TokenSecret');
+      expect(activityRepository.deleteByUserAndVendor).toHaveBeenCalledWith(1, 'garmin');
+      expect(userRepository.update).toHaveBeenCalledWith({ c2cId: 1 });
+    });
+
+    it('ignores the event while Garmin accepts the credentials', async () => {
+      vi.spyOn(userRepository, 'findByGarminUserId').mockResolvedValueOnce({ c2cId: 1, garmin: oauth2 });
+      vi.spyOn(garminApi, 'getUserId').mockResolvedValueOnce('user1');
+      vi.spyOn(activityRepository, 'deleteByUserAndVendor');
+      vi.spyOn(userRepository, 'update');
+
+      const service = new GarminService();
+      await service.handleDeauthorizeWebhook([{ userId: 'user1' }]);
+
+      expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+      expect(userRepository.update).not.toHaveBeenCalled();
+      expect(log.warn).toHaveBeenCalledWith(
+        `Garmin deauthorize webhook event for user 1 ignored: Garmin does not confirm the user deregistered`,
+      );
+    });
+
+    it('ignores the event when Garmin does not answer', async () => {
+      vi.spyOn(userRepository, 'findByGarminUserId').mockResolvedValueOnce({ c2cId: 1, garmin: oauth2 });
+      vi.spyOn(garminApi, 'getUserId').mockRejectedValueOnce(vendorError(503));
+      vi.spyOn(activityRepository, 'deleteByUserAndVendor');
+      vi.spyOn(userRepository, 'update');
+
+      const service = new GarminService();
+      await service.handleDeauthorizeWebhook([{ userId: 'user1' }]);
+
+      expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+      expect(userRepository.update).not.toHaveBeenCalled();
     });
 
     it('logs if matching user is not found', async () => {

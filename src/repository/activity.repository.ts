@@ -166,13 +166,17 @@ export class ActivityRepository {
     await conn<ActivityRow>(this.#TABLE).delete().where({ vendor, user_id: c2cId });
   }
 
-  public async getMiniatureByVendorId(vendor: Vendor, vendorId: string): Promise<string | undefined> {
+  public async getMiniatureByUserAndVendorId(
+    c2cId: number,
+    vendor: Vendor,
+    vendorId: string,
+  ): Promise<string | undefined> {
     const conn = await db.getConnection();
     if (!conn) {
       throw new IOError('No connection to database');
     }
 
-    const result = await conn<ActivityRow>(this.#TABLE).where({ vendor, vendor_id: vendorId });
+    const result = await conn<ActivityRow>(this.#TABLE).where({ user_id: c2cId, vendor, vendor_id: vendorId });
 
     if (!result.length) {
       return undefined;
@@ -181,13 +185,14 @@ export class ActivityRepository {
     return result[0]?.miniature ?? undefined;
   }
 
-  public async deleteByVendorId(vendor: Vendor, vendorId: string): Promise<void> {
+  // scoped to the user: vendor ids come from the webhooks, never delete another user's activity
+  public async deleteByUserAndVendorId(c2cId: number, vendor: Vendor, vendorId: string): Promise<void> {
     const conn = await db.getConnection();
     if (!conn) {
       throw new IOError('No connection to database');
     }
 
-    const result = await conn<ActivityRow>(this.#TABLE).where({ vendor, vendor_id: vendorId }).delete();
+    const result = await conn<ActivityRow>(this.#TABLE).where({ user_id: c2cId, vendor, vendor_id: vendorId }).delete();
 
     if (result === 0) {
       throw new NotFoundError('Activity does not exist');

@@ -1,6 +1,7 @@
 import config from '../../config.ts';
 import { NotFoundError } from '../../errors.ts';
 import { isExcludedActivityType } from '../../excluded-activity-types.ts';
+import { vendorStatus } from '../../helpers/error.ts';
 import log from '../../helpers/logger.ts';
 import { epochSeconds, expiresLater, formatWithOffset } from '../../helpers/time.ts';
 import { truthy } from '../../helpers/utils.ts';
@@ -284,7 +285,7 @@ export class StravaService {
             await this.handleActivityUpdateEvent(String(event.owner_id), String(event.object_id));
             break;
           case 'delete':
-            await this.handleActivityDeleteEvent(String(event.object_id));
+            await this.handleActivityDeleteEvent(String(event.owner_id), String(event.object_id));
             break;
           default:
             promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'not_handled' }).inc(1);
@@ -308,6 +309,13 @@ export class StravaService {
       promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'user_not_found' }).inc(1);
       log.warn(
         `Strava athlete deletion webhook event for Strava user ${userStravaId} couldn't be processed: unable to find matching user in DB`,
+      );
+      return;
+    }
+    if (!(await this.isAccessRevoked(user.c2cId))) {
+      promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'not_confirmed' }).inc(1);
+      log.warn(
+        `Strava athlete deletion webhook event for user ${user.c2cId} ignored: Strava does not confirm the access was revoked`,
       );
       return;
     }
@@ -415,15 +423,70 @@ export class StravaService {
     }
   }
 
-  private async handleActivityDeleteEvent(activityId: string): Promise<void> {
+  private async handleActivityDeleteEvent(userStravaId: string, activityId: string): Promise<void> {
+    const user = await userRepository.findByStravaId(userStravaId);
+    if (!user) {
+      promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'user_not_found' }).inc(1);
+      log.warn(
+        `Strava activity delete webhook event for Strava user ${userStravaId} couldn't be processed: unable to find matching user in DB`,
+      );
+      return;
+    }
+    const token = await this.getToken(user.c2cId);
+    if (!token) {
+      promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'processing_failed' }).inc(1);
+      log.warn(
+        `Strava activity delete webhook event for user ${user.c2cId} couldn't be processed: unable to acquire valid token`,
+      );
+      return;
+    }
+    if (!(await this.isActivityGone(token, activityId))) {
+      promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'not_confirmed' }).inc(1);
+      log.warn(
+        `Strava activity delete webhook event for activity ${activityId} ignored: Strava does not confirm the activity was deleted`,
+      );
+      return;
+    }
     try {
-      await userService.deleteActivity('strava', activityId);
+      await userService.deleteActivity(user.c2cId, 'strava', activityId);
       promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'delete' });
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'processing_failed' }).inc(1);
       log.warn(
         `Strava activity delete webhook event for activity ${activityId} couldn't be processed: unable to delete activity data in DB`,
       );
+    }
+  }
+
+  /*
+   * The webhook events are not signed: anyone can send one. Before deleting anything, Strava is asked with the user's
+   * token whether the access was really revoked: the token is refused.
+   */
+  private async isAccessRevoked(c2cId: number): Promise<boolean> {
+    const { accessToken, expiresAt, refreshToken } = (await userService.getStravaInfo(c2cId)) ?? {};
+    try {
+      if (accessToken && expiresAt && expiresLater(expiresAt)) {
+        await stravaApi.getAthlete(accessToken);
+      } else if (refreshToken) {
+        const auth = await stravaApi.refreshAuth(refreshToken);
+        await userService.updateStravaAuth(c2cId, auth);
+      }
+      // the token still works, or there is no token to ask with
+      return false;
+    } catch (error: unknown) {
+      // a refused refresh token is a 400 (invalid_grant), a refused access token a 401
+      const status = vendorStatus(error);
+      return status === 400 || status === 401;
+    }
+  }
+
+  // same as above for an activity: Strava answers 404 for the deleted activity
+  private async isActivityGone(token: string, activityId: string): Promise<boolean> {
+    try {
+      await stravaApi.getActivity(token, activityId);
+      return false;
+    } catch (error: unknown) {
+      return vendorStatus(error) === 404;
     }
   }
 
