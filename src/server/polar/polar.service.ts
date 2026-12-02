@@ -5,6 +5,7 @@ import invariant from 'tiny-invariant';
 import { NotFoundError } from '../../errors.ts';
 import { isExcludedActivityType } from '../../excluded-activity-types.ts';
 import log from '../../helpers/logger.ts';
+import { safeEqual } from '../../helpers/safe-equal.ts';
 import { durationSeconds, offsetString } from '../../helpers/time.ts';
 import { fitToGeoJSON } from '../../helpers/utils.ts';
 import { promWebhookCounter, promWebhookErrorsCounter } from '../../metrics/prometheus.ts';
@@ -156,7 +157,7 @@ export class PolarService {
   }
 
   private isSignatureValid(rawEvent: string, signature: string, webhookSecret: string): boolean {
-    return signature === createHmac('sha256', webhookSecret).update(rawEvent).digest('hex');
+    return safeEqual(signature, createHmac('sha256', webhookSecret).update(rawEvent).digest('hex'));
   }
 
   private asRepositoryActivity(exercise: Exercise, type: string, geojson: LineString): NewActivityWithGeometry {

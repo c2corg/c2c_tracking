@@ -90,10 +90,16 @@ const config = convict({
     },
     payload: {
       limit: {
-        doc: 'The JSON payload size limit',
+        doc: 'The JSON payload size limit, the Garmin activity pushes excepted',
+        format: 'notEmptyString',
+        default: '1mb',
+        env: 'SERVER_PAYLOAD_MAX_SIZE',
+      },
+      garminActivitiesLimit: {
+        doc: 'The JSON payload size limit of the Garmin activity pushes, which hold the samples of the activities',
         format: 'notEmptyString',
         default: '50mb',
-        env: 'SERVER_PAYLOAD_MAX_SIZE',
+        env: 'SERVER_GARMIN_ACTIVITIES_PAYLOAD_MAX_SIZE',
       },
     },
     baseUrl: {

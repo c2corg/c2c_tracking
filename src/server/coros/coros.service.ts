@@ -4,6 +4,7 @@ import config from '../../config.ts';
 import { NotFoundError } from '../../errors.ts';
 import { isExcludedActivityType } from '../../excluded-activity-types.ts';
 import log from '../../helpers/logger.ts';
+import { safeEqual } from '../../helpers/safe-equal.ts';
 import { expiresLater, formatWithOffset, utcDateNumber } from '../../helpers/time.ts';
 import { fitToGeoJSON } from '../../helpers/utils.ts';
 import {
@@ -214,7 +215,10 @@ export class CorosService {
   }
 
   private isWebhookEventValid(client: string, secret: string): boolean {
-    return client === config.get('trackers.coros.clientId') && secret === config.get('trackers.coros.clientSecret');
+    // both compared, whatever the first result: the time tells nothing
+    const validClient = safeEqual(client, config.get('trackers.coros.clientId'));
+    const validSecret = safeEqual(secret, config.get('trackers.coros.clientSecret'));
+    return validClient && validSecret;
   }
 
   private isExcluded({ mode, subMode }: Workout): boolean {
