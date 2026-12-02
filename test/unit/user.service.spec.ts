@@ -1696,7 +1696,7 @@ describe('User service', () => {
       await service.updateActivity(1, { vendor: 'strava', vendorId: '1', type: 'VirtualRun' });
 
       expect(activityRepository.update).not.toHaveBeenCalled();
-      expect(deleteActivity).toHaveBeenCalledWith('strava', '1');
+      expect(deleteActivity).toHaveBeenCalledWith(1, 'strava', '1');
       deleteActivity.mockRestore();
     });
 
@@ -1870,49 +1870,49 @@ describe('User service', () => {
 
   describe('deleteActivity', () => {
     it('deletes in DB', async () => {
-      vi.spyOn(activityRepository, 'getMiniatureByVendorId').mockResolvedValueOnce(undefined);
-      vi.spyOn(activityRepository, 'deleteByVendorId').mockImplementationOnce(() => Promise.resolve());
+      vi.spyOn(activityRepository, 'getMiniatureByUserAndVendorId').mockResolvedValueOnce(undefined);
+      vi.spyOn(activityRepository, 'deleteByUserAndVendorId').mockImplementationOnce(() => Promise.resolve());
       vi.spyOn(miniatureService, 'deleteMiniature');
 
       const service = new UserService();
-      await service.deleteActivity('strava', '1');
+      await service.deleteActivity(1, 'strava', '1');
 
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledWith('strava', '1');
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledWith('strava', '1');
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
       expect(miniatureService.deleteMiniature).not.toHaveBeenCalled();
     });
 
     it('logs if miniature info cannot be retrieved', async () => {
-      vi.spyOn(activityRepository, 'getMiniatureByVendorId').mockRejectedValueOnce(undefined);
-      vi.spyOn(activityRepository, 'deleteByVendorId').mockImplementationOnce(() => Promise.resolve());
+      vi.spyOn(activityRepository, 'getMiniatureByUserAndVendorId').mockRejectedValueOnce(undefined);
+      vi.spyOn(activityRepository, 'deleteByUserAndVendorId').mockImplementationOnce(() => Promise.resolve());
       vi.spyOn(miniatureService, 'deleteMiniature');
 
       const service = new UserService();
-      await service.deleteActivity('strava', '1');
+      await service.deleteActivity(1, 'strava', '1');
 
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledWith('strava', '1');
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
       expect(log.warn).toHaveBeenCalledTimes(1);
       expect(log.warn).toHaveBeenCalledWith(`Failed retrieving miniature info for 1`);
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledWith('strava', '1');
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
       expect(miniatureService.deleteMiniature).not.toHaveBeenCalled();
     });
 
     it('logs if miniature cannot be deleted', async () => {
-      vi.spyOn(activityRepository, 'getMiniatureByVendorId').mockResolvedValueOnce('miniature.png');
-      vi.spyOn(activityRepository, 'deleteByVendorId').mockImplementationOnce(() => Promise.resolve());
+      vi.spyOn(activityRepository, 'getMiniatureByUserAndVendorId').mockResolvedValueOnce('miniature.png');
+      vi.spyOn(activityRepository, 'deleteByUserAndVendorId').mockImplementationOnce(() => Promise.resolve());
       vi.spyOn(miniatureService, 'deleteMiniature').mockRejectedValueOnce(new Error('test'));
 
       const service = new UserService();
-      await service.deleteActivity('strava', '1');
+      await service.deleteActivity(1, 'strava', '1');
 
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledWith('strava', '1');
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledWith('strava', '1');
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
       expect(miniatureService.deleteMiniature).toHaveBeenCalledTimes(1);
       expect(miniatureService.deleteMiniature).toHaveBeenCalledWith('miniature.png');
       expect(log.warn).toHaveBeenCalledTimes(1);
@@ -1920,17 +1920,17 @@ describe('User service', () => {
     });
 
     it('deletes miniature', async () => {
-      vi.spyOn(activityRepository, 'getMiniatureByVendorId').mockResolvedValueOnce('miniature.png');
-      vi.spyOn(activityRepository, 'deleteByVendorId').mockImplementationOnce(() => Promise.resolve());
+      vi.spyOn(activityRepository, 'getMiniatureByUserAndVendorId').mockResolvedValueOnce('miniature.png');
+      vi.spyOn(activityRepository, 'deleteByUserAndVendorId').mockImplementationOnce(() => Promise.resolve());
       vi.spyOn(miniatureService, 'deleteMiniature').mockImplementationOnce(() => Promise.resolve());
 
       const service = new UserService();
-      await service.deleteActivity('strava', '1');
+      await service.deleteActivity(1, 'strava', '1');
 
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.getMiniatureByVendorId).toHaveBeenCalledWith('strava', '1');
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledTimes(1);
-      expect(activityRepository.deleteByVendorId).toHaveBeenCalledWith('strava', '1');
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.getMiniatureByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledTimes(1);
+      expect(activityRepository.deleteByUserAndVendorId).toHaveBeenCalledWith(1, 'strava', '1');
       expect(miniatureService.deleteMiniature).toHaveBeenCalledTimes(1);
       expect(miniatureService.deleteMiniature).toHaveBeenCalledWith('miniature.png');
       expect(log.warn).not.toHaveBeenCalled();

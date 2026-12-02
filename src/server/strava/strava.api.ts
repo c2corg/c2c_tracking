@@ -249,6 +249,15 @@ export class StravaApi {
     }
   }
 
+  // the authenticated athlete: answers 401 once the athlete revoked the access
+  public async getAthlete(accessToken: string): Promise<void> {
+    try {
+      await http.get(`${this.baseUrl}athlete`, { headers: { Authorization: `Bearer ${accessToken}` } });
+    } catch (error: unknown) {
+      throw handleExternalApiError('strava', 'Error on Strava getAthlete request', error);
+    }
+  }
+
   public async getAthleteActivities(accessToken: string): Promise<Activity[]> {
     try {
       const response = await http.get(`${this.baseUrl}athlete/activities`, {

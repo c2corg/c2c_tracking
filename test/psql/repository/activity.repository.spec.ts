@@ -100,9 +100,11 @@ describe('Activity Repository', () => {
     await expect(repository.findByUserAndId(1, 99)).resolves.toBeUndefined();
     await expect(repository.findByUserAndId(2, activity2.id)).resolves.toEqual(activity2);
 
-    await expect(repository.getMiniatureByVendorId('suunto', 'suunto1')).resolves.toEqual('miniature.png');
-    await expect(repository.getMiniatureByVendorId('strava', 'strava1')).resolves.toBeUndefined();
-    await expect(repository.getMiniatureByVendorId('suunto', 'suunto5')).resolves.toBeUndefined();
+    await expect(repository.getMiniatureByUserAndVendorId(2, 'suunto', 'suunto1')).resolves.toEqual('miniature.png');
+    // another user's activity
+    await expect(repository.getMiniatureByUserAndVendorId(1, 'suunto', 'suunto1')).resolves.toBeUndefined();
+    await expect(repository.getMiniatureByUserAndVendorId(1, 'strava', 'strava1')).resolves.toBeUndefined();
+    await expect(repository.getMiniatureByUserAndVendorId(2, 'suunto', 'suunto5')).resolves.toBeUndefined();
 
     await expect(repository.getMiniaturesByUserAndVendor(2, 'suunto')).resolves.toEqual(['miniature.png']);
     await expect(repository.getMiniaturesByUserAndVendor(1, 'strava')).resolves.toEqual([]);
@@ -142,7 +144,11 @@ describe('Activity Repository', () => {
     await repository.deleteByUserAndVendor(1, 'suunto');
     await expect(repository.findByUser(1)).resolves.toEqual([expect.objectContaining({ vendorId: 'garmin1' })]);
 
-    await repository.deleteByVendorId('garmin', 'garmin1');
+    // never another user's activity
+    await expect(repository.deleteByUserAndVendorId(2, 'garmin', 'garmin1')).rejects.toThrow('Activity does not exist');
+    await expect(repository.findByUser(1)).resolves.toHaveLength(1);
+
+    await repository.deleteByUserAndVendorId(1, 'garmin', 'garmin1');
     await expect(repository.findByUser(1)).resolves.toHaveLength(0);
   });
 });

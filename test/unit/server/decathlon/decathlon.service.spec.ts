@@ -7,6 +7,7 @@ import { userRepository } from '../../../../src/repository/user.repository.ts';
 import { decathlonApi } from '../../../../src/server/decathlon/decathlon.api.ts';
 import { DecathlonService } from '../../../../src/server/decathlon/decathlon.service.ts';
 import { userService } from '../../../../src/user.service.ts';
+import { vendorError } from '../../../utils.ts';
 
 describe('Decathlon Service', () => {
   beforeEach(() => {
@@ -829,31 +830,90 @@ describe('Decathlon Service', () => {
     });
 
     describe('activity delete event', () => {
+      const deleteEvent = {
+        user_id: 'userId',
+        event: { name: 'activity_delete' as const, ressource_id: 'activityId', event_time: 1 },
+      };
+      const user = {
+        c2cId: 1,
+        decathlon: {
+          id: 'userId',
+          accessToken: 'access_token',
+          expiresAt: 999999999999,
+          refreshToken: 'refresh_token',
+          webhookId: 'webhookId',
+        },
+      };
+
+      it('logs if user does not match', async () => {
+        vi.spyOn(userRepository, 'findByDecathlonId').mockResolvedValueOnce(undefined);
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new DecathlonService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Decathlon activity delete webhook event for Decathlon user userId couldn't be processed: unable to find matching user in DB`,
+        );
+      });
+
+      it('ignores the event while Decathlon still has the activity', async () => {
+        vi.spyOn(userRepository, 'findByDecathlonId').mockResolvedValueOnce(user);
+        vi.spyOn(decathlonApi, 'getActivity').mockResolvedValueOnce({
+          id: 'activityId',
+          name: 'name',
+          sport: '/v2/sports/381',
+          startdate: '1970-01-01T00:00:01Z',
+          dataSummaries: {},
+          locations: {},
+        });
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new DecathlonService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(decathlonApi.getActivity).toHaveBeenCalledWith('access_token', 'activityId');
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Decathlon activity delete webhook event for activity activityId ignored: Decathlon does not confirm the activity was deleted`,
+        );
+      });
+
+      it('ignores the event when Decathlon does not answer', async () => {
+        vi.spyOn(userRepository, 'findByDecathlonId').mockResolvedValueOnce(user);
+        vi.spyOn(decathlonApi, 'getActivity').mockRejectedValueOnce(vendorError());
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new DecathlonService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+      });
+
       it('warns if activity cannot be deleted', async () => {
+        vi.spyOn(userRepository, 'findByDecathlonId').mockResolvedValueOnce(user);
+        vi.spyOn(decathlonApi, 'getActivity').mockRejectedValueOnce(vendorError(404));
         vi.spyOn(userService, 'deleteActivity').mockRejectedValueOnce(undefined);
 
         const service = new DecathlonService();
-        await service.handleWebhookEvent({
-          user_id: 'userId',
-          event: { name: 'activity_delete', ressource_id: 'activityId', event_time: 1 },
-        });
+        await service.handleWebhookEvent(deleteEvent);
 
-        expect(log.warn).toHaveBeenCalledTimes(1);
         expect(log.warn).toHaveBeenCalledWith(
           `Decathlon activity delete webhook event for activity activityId couldn't be processed: unable to delete activity data in DB`,
         );
       });
 
-      it('deletes activity', async () => {
+      it("deletes the user's activity once Decathlon answers 404", async () => {
+        vi.spyOn(userRepository, 'findByDecathlonId').mockResolvedValueOnce(user);
+        vi.spyOn(decathlonApi, 'getActivity').mockRejectedValueOnce(vendorError(404));
         vi.spyOn(userService, 'deleteActivity').mockResolvedValueOnce(undefined);
 
         const service = new DecathlonService();
-        await service.handleWebhookEvent({
-          user_id: 'userId',
-          event: { name: 'activity_delete', ressource_id: 'activityId', event_time: 1 },
-        });
+        await service.handleWebhookEvent(deleteEvent);
 
-        expect(log.warn).not.toHaveBeenCalled();
+        expect(userService.deleteActivity).toHaveBeenCalledTimes(1);
+        expect(userService.deleteActivity).toHaveBeenCalledWith(1, 'decathlon', 'activityId');
       });
     });
   });

@@ -1,5 +1,6 @@
 import { NotFoundError } from '../../errors.ts';
 import { isExcludedActivityType } from '../../excluded-activity-types.ts';
+import { vendorStatus } from '../../helpers/error.ts';
 import log from '../../helpers/logger.ts';
 import { epochSeconds, expiresLater } from '../../helpers/time.ts';
 import {
@@ -149,7 +150,7 @@ export class DecathlonService {
         await this.handleActivityCreateEvent(event.user_id, event.event.ressource_id);
         break;
       case 'activity_delete':
-        await this.handleActivityDeleteEvent(event.event.ressource_id);
+        await this.handleActivityDeleteEvent(event.user_id, event.event.ressource_id);
         break;
       default:
         promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'not_handled' }).inc(1);
@@ -203,15 +204,52 @@ export class DecathlonService {
     }
   }
 
-  private async handleActivityDeleteEvent(activityId: string): Promise<void> {
+  private async handleActivityDeleteEvent(userDecathlonId: string, activityId: string): Promise<void> {
+    const user = await userRepository.findByDecathlonId(userDecathlonId);
+    if (!user) {
+      promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'user_not_found' }).inc(1);
+      log.warn(
+        `Decathlon activity delete webhook event for Decathlon user ${userDecathlonId} couldn't be processed: unable to find matching user in DB`,
+      );
+      return;
+    }
+    const token = await this.getTokenImpl(user.c2cId, user.decathlon);
+    if (!token) {
+      promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'processing_failed' }).inc(1);
+      log.warn(
+        `Decathlon activity delete webhook event for user ${user.c2cId} couldn't be processed: unable to acquire valid token`,
+      );
+      return;
+    }
+    if (!(await this.isActivityGone(token, activityId))) {
+      promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'not_confirmed' }).inc(1);
+      log.warn(
+        `Decathlon activity delete webhook event for activity ${activityId} ignored: Decathlon does not confirm the activity was deleted`,
+      );
+      return;
+    }
     try {
-      await userService.deleteActivity('decathlon', activityId);
+      await userService.deleteActivity(user.c2cId, 'decathlon', activityId);
       promWebhookCounter.labels({ vendor: 'decathlon', subject: 'activity', event: 'delete' });
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'processing_failed' }).inc(1);
       log.warn(
         `Decathlon activity delete webhook event for activity ${activityId} couldn't be processed: unable to delete activity data in DB`,
       );
+    }
+  }
+
+  /*
+   * The webhook events are not signed: anyone can send one. Before deleting the activity, Decathlon is asked with the
+   * user's token whether it is really gone.
+   */
+  private async isActivityGone(token: string, activityId: string): Promise<boolean> {
+    try {
+      await decathlonApi.getActivity(token, activityId);
+      return false;
+    } catch (error: unknown) {
+      const status = vendorStatus(error);
+      return status === 404 || status === 410;
     }
   }
 

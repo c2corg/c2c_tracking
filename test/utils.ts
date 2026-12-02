@@ -12,7 +12,8 @@ import {
 import CustomStrategy from 'passport-custom';
 import type { Test } from 'supertest';
 
-import type { HttpResponse } from '../src/helpers/http.ts';
+import { ExternalApiError } from '../src/errors.ts';
+import { HttpError, type HttpResponse } from '../src/helpers/http.ts';
 
 export const AuthenticatedUserStrategy = (userId?: number): CustomStrategy =>
   new CustomStrategy((_req: Request, callback: CustomStrategy.VerifiedCallback) => {
@@ -56,3 +57,10 @@ export const runMiddleware = (handler: RequestHandler, options: RequestOptions =
 
 // A successful response of the mocked HTTP client
 export const respond = <T>(data?: T): HttpResponse<T | undefined> => ({ status: 200, data });
+
+/** The error a vendor API client throws when the vendor answers `status` (no status: the vendor did not answer) */
+export const vendorError = (status?: number): ExternalApiError =>
+  new ExternalApiError(
+    'failed',
+    new HttpError('failed', { method: 'GET', url: 'https://vendor' }, status ? { status } : { code: 'ETIMEDOUT' }),
+  );

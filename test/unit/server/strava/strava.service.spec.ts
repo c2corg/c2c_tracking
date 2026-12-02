@@ -9,6 +9,7 @@ import { userRepository } from '../../../../src/repository/user.repository.ts';
 import { type Activity, stravaApi, type StreamSet } from '../../../../src/server/strava/strava.api.ts';
 import { StravaService } from '../../../../src/server/strava/strava.service.ts';
 import { userService } from '../../../../src/user.service.ts';
+import { vendorError } from '../../../utils.ts';
 
 describe('Strava Service', () => {
   beforeEach(() => {
@@ -748,39 +749,121 @@ describe('Strava Service', () => {
         );
       });
 
-      it('clears user strava data', async () => {
+      const deleteEvent = {
+        subscription_id: 1,
+        object_id: 1,
+        object_type: 'athlete' as const,
+        aspect_type: 'delete' as const,
+        owner_id: 1,
+        event_time: 1,
+        updates: { authorized: 'false' },
+      };
+      const stravaInfo = {
+        accessToken: 'access_token',
+        refreshToken: 'refresh_token',
+        id: '1',
+        expiresAt: 999999999999,
+      };
+
+      const mockUserDeletion = (): void => {
         vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
-        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({
-          c2cId: 1,
-          strava: {
-            accessToken: 'access_token',
-            refreshToken: 'refresh_token',
-            id: '1',
-            expiresAt: 1,
-          },
-        });
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1, strava: stravaInfo });
         vi.spyOn(activityRepository, 'getMiniaturesByUserAndVendor').mockResolvedValueOnce(['miniature.png']);
         vi.spyOn(activityRepository, 'deleteByUserAndVendor').mockResolvedValueOnce(undefined);
         vi.spyOn(miniatureService, 'deleteMiniature').mockResolvedValueOnce(undefined);
         vi.spyOn(userRepository, 'update').mockImplementationOnce((user) => Promise.resolve(user));
+      };
+
+      it('clears user strava data once Strava refuses the token', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce(stravaInfo);
+        vi.spyOn(stravaApi, 'getAthlete').mockRejectedValueOnce(vendorError(401));
 
         const service = new StravaService();
-        await service.handleWebhookEvent({
-          subscription_id: 1,
-          object_id: 1,
-          object_type: 'athlete',
-          aspect_type: 'delete',
-          owner_id: 1,
-          event_time: 1,
-          updates: { authorized: 'false' },
-        });
+        await service.handleWebhookEvent(deleteEvent);
 
+        expect(stravaApi.getAthlete).toHaveBeenCalledWith('access_token');
         expect(activityRepository.deleteByUserAndVendor).toHaveBeenCalledTimes(1);
         expect(activityRepository.deleteByUserAndVendor).toHaveBeenCalledWith(1, 'strava');
         expect(miniatureService.deleteMiniature).toHaveBeenCalledTimes(1);
         expect(miniatureService.deleteMiniature).toHaveBeenCalledWith('miniature.png');
         expect(userRepository.update).toHaveBeenCalledTimes(1);
         expect(userRepository.update).toHaveBeenCalledWith({ c2cId: 1 });
+      });
+
+      it('clears user strava data once Strava refuses the refresh token', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce({ ...stravaInfo, expiresAt: 1 });
+        vi.spyOn(stravaApi, 'refreshAuth').mockRejectedValueOnce(vendorError(400));
+        vi.spyOn(stravaApi, 'getAthlete');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(stravaApi.refreshAuth).toHaveBeenCalledWith('refresh_token');
+        expect(stravaApi.getAthlete).not.toHaveBeenCalled();
+        expect(activityRepository.deleteByUserAndVendor).toHaveBeenCalledWith(1, 'strava');
+        expect(userRepository.update).toHaveBeenCalledWith({ c2cId: 1 });
+      });
+
+      it('ignores the event while Strava accepts the token', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce(stravaInfo);
+        vi.spyOn(stravaApi, 'getAthlete').mockResolvedValueOnce(undefined);
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+        expect(userRepository.update).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Strava athlete deletion webhook event for user 1 ignored: Strava does not confirm the access was revoked`,
+        );
+      });
+
+      it('ignores the event while Strava accepts the refresh token', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce({ ...stravaInfo, expiresAt: 1 });
+        const auth = {
+          access_token: 'new_access_token',
+          refresh_token: 'new_refresh_token',
+          expires_at: 2,
+          expires_in: 1,
+        };
+        vi.spyOn(stravaApi, 'refreshAuth').mockResolvedValueOnce(auth);
+        vi.spyOn(userService, 'updateStravaAuth').mockResolvedValueOnce(undefined);
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.updateStravaAuth).toHaveBeenCalledWith(1, auth);
+        expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+        expect(userRepository.update).not.toHaveBeenCalled();
+      });
+
+      it('ignores the event when Strava does not answer', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce(stravaInfo);
+        vi.spyOn(stravaApi, 'getAthlete').mockRejectedValueOnce(vendorError());
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+        expect(userRepository.update).not.toHaveBeenCalled();
+      });
+
+      it('ignores the event when there is no token to ask Strava with', async () => {
+        mockUserDeletion();
+        vi.spyOn(userService, 'getStravaInfo').mockResolvedValueOnce(undefined);
+        vi.spyOn(stravaApi, 'getAthlete');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(stravaApi.getAthlete).not.toHaveBeenCalled();
+        expect(activityRepository.deleteByUserAndVendor).not.toHaveBeenCalled();
+        expect(userRepository.update).not.toHaveBeenCalled();
       });
     });
 
@@ -1225,47 +1308,114 @@ describe('Strava Service', () => {
     });
 
     describe('activity delete event', () => {
+      const deleteEvent = {
+        subscription_id: 1,
+        object_id: 1,
+        object_type: 'activity' as const,
+        aspect_type: 'delete' as const,
+        owner_id: 1,
+        event_time: 1,
+        updates: {},
+      };
+
+      const mockToken = (token: string | undefined): void => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        vi.spyOn(StravaService.prototype as any, 'getToken').mockResolvedValueOnce(token);
+      };
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it('logs if user does not match', async () => {
+        vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce(undefined);
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Strava activity delete webhook event for Strava user 1 couldn't be processed: unable to find matching user in DB`,
+        );
+      });
+
+      it('logs if access token cannot be retrieved', async () => {
+        vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1 });
+        mockToken(undefined);
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Strava activity delete webhook event for user 1 couldn't be processed: unable to acquire valid token`,
+        );
+      });
+
+      it('ignores the event while Strava still has the activity', async () => {
+        vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1 });
+        mockToken('access_token');
+        vi.spyOn(stravaApi, 'getActivity').mockResolvedValueOnce({} as Activity);
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(stravaApi.getActivity).toHaveBeenCalledWith('access_token', '1');
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+        expect(log.warn).toHaveBeenCalledWith(
+          `Strava activity delete webhook event for activity 1 ignored: Strava does not confirm the activity was deleted`,
+        );
+      });
+
+      it('ignores the event when Strava does not answer', async () => {
+        vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1 });
+        mockToken('access_token');
+        vi.spyOn(stravaApi, 'getActivity').mockRejectedValueOnce(vendorError(503));
+        vi.spyOn(userService, 'deleteActivity');
+
+        const service = new StravaService();
+        await service.handleWebhookEvent(deleteEvent);
+
+        expect(userService.deleteActivity).not.toHaveBeenCalled();
+      });
+
       it('logs if activity could not be deleted', async () => {
         vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1 });
+        mockToken('access_token');
+        vi.spyOn(stravaApi, 'getActivity').mockRejectedValueOnce(vendorError(404));
         vi.spyOn(userService, 'deleteActivity').mockRejectedValueOnce(undefined);
 
         const service = new StravaService();
-        await service.handleWebhookEvent({
-          subscription_id: 1,
-          object_id: 1,
-          object_type: 'activity',
-          aspect_type: 'delete',
-          owner_id: 1,
-          event_time: 1,
-          updates: {},
-        });
+        await service.handleWebhookEvent(deleteEvent);
 
         expect(userService.deleteActivity).toHaveBeenCalledTimes(1);
-        expect(userService.deleteActivity).toHaveBeenCalledWith('strava', '1');
-        expect(log.warn).toHaveBeenCalledTimes(1);
+        expect(userService.deleteActivity).toHaveBeenCalledWith(1, 'strava', '1');
         expect(log.warn).toHaveBeenCalledWith(
           `Strava activity delete webhook event for activity 1 couldn't be processed: unable to delete activity data in DB`,
         );
       });
 
-      it('deletes activity', async () => {
+      it("deletes the user's activity once Strava answers 404", async () => {
         vi.spyOn(stravaRepository, 'findSubscription').mockResolvedValueOnce(1);
+        vi.spyOn(userRepository, 'findByStravaId').mockResolvedValueOnce({ c2cId: 1 });
+        mockToken('access_token');
+        vi.spyOn(stravaApi, 'getActivity').mockRejectedValueOnce(vendorError(404));
         vi.spyOn(userService, 'deleteActivity').mockResolvedValueOnce(undefined);
 
         const service = new StravaService();
-        await service.handleWebhookEvent({
-          subscription_id: 1,
-          object_id: 1,
-          object_type: 'activity',
-          aspect_type: 'delete',
-          owner_id: 1,
-          event_time: 1,
-          updates: {},
-        });
+        await service.handleWebhookEvent(deleteEvent);
 
+        expect(userRepository.findByStravaId).toHaveBeenCalledWith('1');
         expect(userService.deleteActivity).toHaveBeenCalledTimes(1);
-        expect(userService.deleteActivity).toHaveBeenCalledWith('strava', '1');
-        expect(log.warn).not.toHaveBeenCalled();
+        expect(userService.deleteActivity).toHaveBeenCalledWith(1, 'strava', '1');
       });
     });
   });
