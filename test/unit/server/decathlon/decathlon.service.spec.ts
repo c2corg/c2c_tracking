@@ -784,11 +784,12 @@ describe('Decathlon Service', () => {
           ],
         },
         {
-          case: 'drops the elevation when no point has one',
+          // [longitude, latitude, time] would be read as an elevation: GeoJSON has no layout
+          case: 'gives an elevation of 0 when no point has one',
           elevations: [null, null],
           coordinates: [
-            [0, 0, 1],
-            [1, 1, 2],
+            [0, 0, 0, 1],
+            [1, 1, 0, 2],
           ],
         },
       ])('$case', async ({ elevations, coordinates }) => {

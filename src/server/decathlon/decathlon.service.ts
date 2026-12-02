@@ -266,10 +266,8 @@ export class DecathlonService {
         date: start + Number.parseInt(seconds, 10),
       }))
       .sort((a, b) => a.date - b.date);
-    if (points.every(({ elevation }) => elevation === null)) {
-      return points.map(({ longitude, latitude, date }) => [longitude, latitude, date]);
-    }
-    // a point without elevation takes the previous known one, or the next one at the start of the track
+    // a point without elevation takes the previous known one, or the next one at the start of the track. Without any,
+    // 0: GeoJSON has no layout, and [longitude, latitude, date] would be read as an elevation
     let known = points.find(({ elevation }) => elevation !== null)?.elevation ?? 0;
     return points.map(({ longitude, latitude, elevation, date }) => {
       known = elevation ?? known;

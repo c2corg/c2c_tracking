@@ -184,7 +184,9 @@ export class StravaService {
       throw new Error('Available data cannot be converted to a valid geometry');
     }
 
-    const layout = altStream ? (timeStream ? 'XYZM' : 'XYZ') : timeStream ? 'XYM' : 'XY';
+    // GeoJSON has no layout: 3 values are read as an elevation. Times without elevations go with an elevation of 0,
+    // the value of the points without one
+    const layout = timeStream ? 'XYZM' : altStream ? 'XYZ' : 'XY';
     const coordinates: number[][] = [];
     for (let i = 0; i < distanceStream.original_size; i++) {
       // eslint-disable-next-line security/detect-object-injection
@@ -192,7 +194,7 @@ export class StravaService {
       const coordinate: number[] = [lng, lat];
       if (layout.includes('Z')) {
         // eslint-disable-next-line security/detect-object-injection
-        coordinate.push(altStream!.data[i]!);
+        coordinate.push(altStream ? altStream.data[i]! : 0);
       }
       if (layout.includes('M')) {
         // eslint-disable-next-line security/detect-object-injection
