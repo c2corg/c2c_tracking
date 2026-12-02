@@ -11,7 +11,7 @@ import { ensureAuthenticated, ensureUserFromParamsMatchesAuthUser, passport, use
 import config from './config.ts';
 import { corsOrigin } from './helpers/cors-origin.ts';
 import enabledIf from './helpers/enabled-if.ts';
-import log from './helpers/logger.ts';
+import log, { serializeRequest } from './helpers/logger.ts';
 import { currentRequestId, requestId } from './helpers/request-id.ts';
 import { promResponseTimeSummary } from './metrics/prometheus.ts';
 import activities from './server/activities/index.ts';
@@ -100,6 +100,7 @@ app.use(
   pinoHttp({
     logger: log,
     genReqId: () => currentRequestId() ?? '',
+    serializers: { req: serializeRequest },
     customLogLevel: (req, _res, error) => requestLogLevel((req as Request).originalUrl, error),
   }),
 );

@@ -638,7 +638,7 @@ describe('Coros Service', () => {
       await service.handleWebhookEvent(event, 'bad_client', 'secret');
 
       expect(log.info).toHaveBeenCalledTimes(1);
-      expect(log.info).toHaveBeenCalledWith(`Invalid credentials for Coros wbehook event: received bad_client:secret`);
+      expect(log.info).toHaveBeenCalledWith('Invalid credentials for Coros webhook event');
     });
 
     it('logs if no matching user is found', async () => {

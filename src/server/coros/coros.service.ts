@@ -168,7 +168,7 @@ export class CorosService {
 
   public async handleWebhookEvent(event: WebhookEvent, client: string, secret: string): Promise<void> {
     if (!this.isWebhookEventValid(client, secret)) {
-      log.info(`Invalid credentials for Coros wbehook event: received ${client}:${secret}`);
+      log.info('Invalid credentials for Coros webhook event');
       return;
     }
 
