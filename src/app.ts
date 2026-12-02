@@ -85,15 +85,19 @@ app.use(
     origin: corsOrigin(config.get('c2c.frontend.baseUrl'), config.get('c2c.frontend.extraOrigins')),
   }),
 );
-app.use(
-  express.json({
-    limit: config.get('server.payload.limit'),
-    // keep the body as received: the signature of Polar webhooks covers it
-    verify: (req: IncomingMessage & { rawBody?: string }, _res: ServerResponse, buffer: Buffer) => {
-      req.rawBody = buffer.toString('utf8');
-    },
-  }),
-);
+// keep the body as received: the signature of Polar webhooks covers it, Strava webhooks parse it again
+const keepRawBody = (req: IncomingMessage & { rawBody?: string }, _res: ServerResponse, buffer: Buffer): void => {
+  req.rawBody = buffer.toString('utf8');
+};
+// bodies are read before any check of their sender: small ones only, but the Garmin activity pushes, which hold the
+// samples of the activities
+const json = express.json({ limit: config.get('server.payload.limit'), verify: keepRawBody });
+const garminActivitiesJson = express.json({
+  limit: config.get('server.payload.garminActivitiesLimit'),
+  verify: keepRawBody,
+});
+const GARMIN_ACTIVITIES = /^\/garmin\/webhook\/activities\/?$/;
+app.use((req, res, next) => (GARMIN_ACTIVITIES.test(req.path) ? garminActivitiesJson : json)(req, res, next));
 app.use(express.urlencoded({ extended: false }));
 app.use(requestId);
 app.use(

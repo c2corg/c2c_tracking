@@ -123,6 +123,30 @@ describe('Application', () => {
       expect(response.status).toBe(400);
       expect(response.text).toMatch(/"errors"/);
     });
+
+    it('refuses a webhook body over 1 MB', async () => {
+      vi.spyOn(log, 'info').mockImplementation(() => undefined);
+      vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+
+      const response = await request
+        .post('/strava/webhook')
+        .set('Content-Type', 'application/json')
+        .send(JSON.stringify({ padding: 'x'.repeat(1024 * 1024) }));
+
+      expect(response.status).toBe(413);
+    });
+
+    it('reads larger Garmin activity pushes, which hold the activity samples', async () => {
+      vi.spyOn(log, 'info').mockImplementation(() => undefined);
+      vi.spyOn(log, 'warn').mockImplementation(() => undefined);
+
+      const response = await request
+        .post('/garmin/webhook/activities')
+        .set('Content-Type', 'application/json')
+        .send(JSON.stringify({ padding: 'x'.repeat(2 * 1024 * 1024) }));
+
+      expect(response.status).not.toBe(413);
+    });
   });
 
   describe('errors', () => {

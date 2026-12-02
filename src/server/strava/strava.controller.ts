@@ -3,6 +3,7 @@ import createHttpError from 'http-errors';
 
 import { authenticatedUserId } from '../../auth/user.ts';
 import { AlreadyLinkedError } from '../../errors.ts';
+import { safeEqual } from '../../helpers/safe-equal.ts';
 
 import type { WebhookEvent, WebhookSubscription } from './strava.api.ts';
 import { stravaService as service } from './strava.service.ts';
@@ -43,7 +44,7 @@ class StravaController {
 
   public webhookSubscription(req: Request, res: Response): void {
     const query = req.query as unknown as WebhookSubscription;
-    if (query['hub.verify_token'] !== service.stravaWebhookSubscriptionVerifyToken) {
+    if (!safeEqual(query['hub.verify_token'], service.stravaWebhookSubscriptionVerifyToken)) {
       throw createHttpError(502, 'Invalid verify token');
     }
     res.json({ 'hub.challenge': query['hub.challenge'] });
