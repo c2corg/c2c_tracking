@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getExternalFile } from '../../../../src/helpers/external-url.ts';
 import { http } from '../../../../src/helpers/http.ts';
 import log from '../../../../src/helpers/logger.ts';
 import type { CorosAuth, WorkoutRecord, WorkoutRecords } from '../../../../src/server/coros/coros.api.ts';
@@ -10,6 +11,10 @@ import { respond } from '../../../utils.ts';
 vi.mock('../../../../src/helpers/http.ts', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   http: { get: vi.fn(), post: vi.fn(), postForm: vi.fn(), delete: vi.fn() },
+}));
+vi.mock('../../../../src/helpers/external-url.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getExternalFile: vi.fn(),
 }));
 
 describe('Coros API', () => {
@@ -241,22 +246,22 @@ describe('Coros API', () => {
       const api = new CorosApi();
 
       await expect(api.getFIT('http://169.254.169.254/latest/meta-data/')).rejects.toThrow(/not an external URL/);
-      expect(http.get).not.toHaveBeenCalled();
+      expect(getExternalFile).not.toHaveBeenCalled();
     });
 
     it('throws if request fails', async () => {
-      vi.mocked(http).get.mockRejectedValueOnce(undefined);
+      vi.mocked(getExternalFile).mockRejectedValueOnce(new Error('File over 20971520 bytes'));
 
       const api = new CorosApi();
 
       await expect(api.getFIT('https://oss.coros.com/fit/1.fit')).rejects.toMatchInlineSnapshot(
         `[Error: Error on Coros getFIT request]`,
       );
-      expect(http.get).toHaveBeenCalledTimes(1);
+      expect(getExternalFile).toHaveBeenCalledTimes(1);
     });
 
-    it('returns FIT', async () => {
-      vi.mocked(http).get.mockResolvedValueOnce(respond(new ArrayBuffer(1)));
+    it('returns FIT, downloaded with a size cap', async () => {
+      vi.mocked(getExternalFile).mockResolvedValueOnce(new ArrayBuffer(1));
 
       const api = new CorosApi();
       const result = await api.getFIT('https://oss.coros.com/fit/1.fit');
@@ -266,7 +271,7 @@ describe('Coros API', () => {
           0,
         ]
       `);
-      expect(http.get).toHaveBeenCalledTimes(1);
+      expect(getExternalFile).toHaveBeenCalledWith('https://oss.coros.com/fit/1.fit', { maxBytes: 20 * 1024 * 1024 });
     });
   });
 

@@ -4,7 +4,7 @@ import config from '../../config.ts';
 import { ExternalApiError } from '../../errors.ts';
 import { unknownActivityType } from '../../helpers/activity-type.ts';
 import { handleExternalApiError } from '../../helpers/error.ts';
-import { isExternalUrl } from '../../helpers/external-url.ts';
+import { getExternalFile, isExternalUrl } from '../../helpers/external-url.ts';
 import { http } from '../../helpers/http.ts';
 
 export const CorosAuth = z.object({
@@ -136,6 +136,9 @@ const sportTypes = new Map<string, string>([
   ['99/2', 'Custom Sport Indoor'],
 ]);
 
+// a FIT file of a long activity is a few MB
+const MAX_FIT_BYTES = 20 * 1024 * 1024;
+
 export class CorosApi {
   private readonly redirectUrl: string;
   readonly #baseUrl: string;
@@ -247,10 +250,7 @@ export class CorosApi {
       throw new ExternalApiError(`Coros FIT URL refused, not an external URL: ${url}`);
     }
     try {
-      const response = await http.get<ArrayBuffer>(url, {
-        responseType: 'arraybuffer',
-      });
-      return response.data;
+      return await getExternalFile(url, { maxBytes: MAX_FIT_BYTES });
     } catch (error: unknown) {
       throw handleExternalApiError('coros', 'Error on Coros getFIT request', error);
     }
