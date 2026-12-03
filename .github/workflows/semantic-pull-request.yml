@@ -7,10 +7,18 @@ on:
       - edited
       - synchronize
 
+# read only by default; each job declares what it writes
+permissions:
+  contents: read
+
 jobs:
   main:
     name: Validate PR title
     runs-on: ubuntu-latest
+    # pull_request_target: no checkout, the pull request code never runs here
+    permissions:
+      contents: read
+      pull-requests: write # sticky-pull-request-comment and srvaroa/labeler
     steps:
       - uses: amannn/action-semantic-pull-request@2252a14e810aa9b85c2d560bd7070c802206ecf6 # v6.1.2
         id: lint_pr_title

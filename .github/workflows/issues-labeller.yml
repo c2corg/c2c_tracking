@@ -3,10 +3,17 @@ name: "Label issues"
 on:
   issues
 
+# read only by default; each job declares what it writes
+permissions:
+  contents: read
+
 jobs:
   main:
     name: Label issues
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # the labeler reads its configuration
+      issues: write
     steps:
       # Add label corresponding to conventional commit type
       - uses: srvaroa/labeler@bf262763a8a8e191f5847873aecc0f29df84f957 # v1.14.0

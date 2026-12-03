@@ -9,6 +9,10 @@ on:
   schedule:
     - cron: '19 6 * * 3'
 
+# read only by default; each job declares what it writes
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: Analyze
