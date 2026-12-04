@@ -11,7 +11,8 @@ export function handleExternalApiError(vendor: Vendor, message: string, error: u
     throw error;
   }
   if (isHttpError(error)) {
-    promApiErrorsCounter.labels({ vendor, name: error.url, ...(error.code && { code: error.code }) }).inc(1);
+    // not the URL: its ids would make one series per activity
+    promApiErrorsCounter.labels({ vendor, status: String(error.status ?? error.code ?? 'unknown') }).inc(1);
     log.warn(error);
     throw new ExternalApiError(message, error);
   }

@@ -195,7 +195,7 @@ export class DecathlonService {
     }
     try {
       await userService.addActivities(user.c2cId, this.asRepositoryActivity(activity, geojson));
-      promWebhookCounter.labels({ vendor: 'decathlon', subject: 'activity', event: 'create' });
+      promWebhookCounter.labels({ vendor: 'decathlon', subject: 'activity', event: 'create' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'processing_failed' }).inc(1);
       log.warn(
@@ -230,7 +230,7 @@ export class DecathlonService {
     }
     try {
       await userService.deleteActivity(user.c2cId, 'decathlon', activityId);
-      promWebhookCounter.labels({ vendor: 'decathlon', subject: 'activity', event: 'delete' });
+      promWebhookCounter.labels({ vendor: 'decathlon', subject: 'activity', event: 'delete' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'decathlon', cause: 'processing_failed' }).inc(1);
       log.warn(

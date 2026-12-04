@@ -206,7 +206,7 @@ export class CorosService {
       }
       try {
         await userService.addActivities(c2cId, ...activities);
-        promWebhookCounter.labels({ vendor: 'coros', subject: 'activity', event: 'create' });
+        promWebhookCounter.labels({ vendor: 'coros', subject: 'activity', event: 'create' }).inc();
       } catch {
         promWebhookErrorsCounter.labels({ vendor: 'coros', cause: 'processing_failed' }).inc(1);
         log.warn(`Coros webhook event for user ${c2cId} couldn't be processed: unable to insert activity data`);

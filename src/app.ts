@@ -13,7 +13,7 @@ import { corsOrigin } from './helpers/cors-origin.ts';
 import enabledIf from './helpers/enabled-if.ts';
 import log, { serializeRequest } from './helpers/logger.ts';
 import { currentRequestId, requestId } from './helpers/request-id.ts';
-import { promResponseTimeSummary } from './metrics/prometheus.ts';
+import { promHttpRequestDuration } from './metrics/prometheus.ts';
 import activities from './server/activities/index.ts';
 import coros from './server/coros/index.ts';
 import decathlon from './server/decathlon/index.ts';
@@ -56,9 +56,9 @@ const routePattern = (req: Request): string => {
 
 // Response times by route pattern (not by path, whose ids would make one series per user)
 const measureResponseTime: RequestHandler = (req, res, next) => {
-  const end = promResponseTimeSummary.startTimer();
+  const end = promHttpRequestDuration.startTimer();
   res.on('finish', () => {
-    end({ method: req.method, name: routePattern(req) });
+    end({ method: req.method, route: routePattern(req) });
   });
   next();
 };
