@@ -147,7 +147,7 @@ export class PolarService {
     }
     try {
       await userService.addActivities(user.c2cId, this.asRepositoryActivity(exercise, type, geojson));
-      promWebhookCounter.labels({ vendor: 'polar', subject: 'activity', event: 'create' });
+      promWebhookCounter.labels({ vendor: 'polar', subject: 'activity', event: 'create' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'polar', cause: 'processing_failed' }).inc(1);
       log.warn(

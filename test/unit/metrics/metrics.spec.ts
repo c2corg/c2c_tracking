@@ -29,8 +29,18 @@ describe('Metrics', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/^text\/plain/);
-    expect(response.text).toMatch(/^service_info\{.*\} 1$/m);
-    expect(response.text).toMatch(/^response_time_count\{method="GET",name="\/health",service="c2c_tracking"\} \d+$/m);
+    expect(response.text).toMatch(/^c2corg_tracking_service_info\{.*\} 1$/m);
+    expect(response.text).toMatch(
+      /^c2corg_tracking_http_request_duration_seconds_count\{service="c2c_tracking",method="GET",route="\/health"\} \d+$/m,
+    );
+  });
+
+  it('prefixes every metric with c2corg_tracking_, the only ones kept by the Grafana Alloy agent', async () => {
+    const response = await supertest(metricsServer).get('/metrics');
+
+    const names = [...response.text.matchAll(/^# TYPE (\S+) /gm)].map(([, name]) => name);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((name) => !name?.startsWith('c2corg_tracking_'))).toEqual([]);
   });
 
   it('labels the response times with the route, not the path', async () => {
@@ -40,9 +50,11 @@ describe('Metrics', () => {
 
     const response = await supertest(metricsServer).get('/metrics');
 
-    expect(response.text).toMatch(/^response_time_count\{method="GET",name="\/users\/:userId\/activities",.*\} 1$/m);
-    expect(response.text).not.toMatch(/name="\/users\/123/);
-    expect(response.text).not.toMatch(/name="\/unknown\/path"/);
+    expect(response.text).toMatch(
+      /^c2corg_tracking_http_request_duration_seconds_count\{service="c2c_tracking",method="GET",route="\/users\/:userId\/activities"\} 1$/m,
+    );
+    expect(response.text).not.toMatch(/route="\/users\/123/);
+    expect(response.text).not.toMatch(/route="\/unknown\/path"/);
   });
 
   it('answers 404 elsewhere', async () => {

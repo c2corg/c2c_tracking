@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import log from '../../../../src/helpers/logger.ts';
+import { promWebhookCounter } from '../../../../src/metrics/prometheus.ts';
 import { miniatureService } from '../../../../src/miniature.service.ts';
 import { activityRepository } from '../../../../src/repository/activity.repository.ts';
 import type { NewActivityWithGeometry } from '../../../../src/repository/activity.ts';
@@ -1089,6 +1090,12 @@ describe('Strava Service', () => {
           },
         });
         vi.spyOn(userService, 'addActivities').mockResolvedValueOnce(undefined);
+        const created = async (): Promise<number> =>
+          (await promWebhookCounter.get()).values.find(
+            ({ labels }) =>
+              labels['vendor'] === 'strava' && labels['subject'] === 'activity' && labels['event'] === 'create',
+          )?.value ?? 0;
+        const before = await created();
 
         const service = new StravaService();
         await service.handleWebhookEvent({
@@ -1101,6 +1108,7 @@ describe('Strava Service', () => {
           updates: {},
         });
 
+        expect(await created()).toBe(before + 1);
         expect(service.getToken).toHaveBeenCalledTimes(1);
         expect(stravaApi.getActivity).toHaveBeenCalledTimes(1);
         expect(stravaApi.getActivity).toHaveBeenCalledWith('access_token', '1');

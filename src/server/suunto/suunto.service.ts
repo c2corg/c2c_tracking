@@ -158,7 +158,7 @@ export class SuuntoService {
     }
     try {
       await userService.addActivities(user.c2cId, this.asRepositoryActivity(workout.payload, geojson));
-      promWebhookCounter.labels({ vendor: 'suunto', subject: 'activity', event: 'create' });
+      promWebhookCounter.labels({ vendor: 'suunto', subject: 'activity', event: 'create' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'suunto', cause: 'processing_failed' }).inc(1);
       log.warn(

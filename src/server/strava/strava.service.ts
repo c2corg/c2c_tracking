@@ -326,7 +326,7 @@ export class StravaService {
     // clear user Strava data
     const { strava, ...userWithoutData } = user;
     await userRepository.update({ ...userWithoutData });
-    promWebhookCounter.labels({ vendor: 'strava', subject: 'user', event: 'delete' });
+    promWebhookCounter.labels({ vendor: 'strava', subject: 'user', event: 'delete' }).inc();
   }
 
   /*
@@ -374,7 +374,7 @@ export class StravaService {
     }
     try {
       await userService.addActivities(user.c2cId, this.asNewRepositoryActivity(activity, geojson));
-      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'create' });
+      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'create' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'processing_failed' }).inc(1);
       log.warn(
@@ -416,7 +416,7 @@ export class StravaService {
     }
     try {
       await userService.updateActivity(user.c2cId, this.asUpdateRepositoryActivity(activity));
-      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'update' });
+      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'update' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'processing_failed' }).inc(1);
       log.warn(
@@ -451,7 +451,7 @@ export class StravaService {
     }
     try {
       await userService.deleteActivity(user.c2cId, 'strava', activityId);
-      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'delete' });
+      promWebhookCounter.labels({ vendor: 'strava', subject: 'activity', event: 'delete' }).inc();
     } catch {
       promWebhookErrorsCounter.labels({ vendor: 'strava', cause: 'processing_failed' }).inc(1);
       log.warn(

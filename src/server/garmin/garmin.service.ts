@@ -188,7 +188,7 @@ export class GarminService {
       }
       try {
         await userService.addActivities(c2cId, ...activities);
-        promWebhookCounter.labels({ vendor: 'garmin', subject: 'activity', event: 'create' });
+        promWebhookCounter.labels({ vendor: 'garmin', subject: 'activity', event: 'create' }).inc();
       } catch {
         promWebhookErrorsCounter.labels({ vendor: 'garmin', cause: 'processing_failed' }).inc(1);
         log.warn(
@@ -247,7 +247,7 @@ export class GarminService {
         // clear user Garmin data
         const { garmin, ...userWithoutData } = user;
         await userRepository.update({ ...userWithoutData });
-        promWebhookCounter.labels({ vendor: 'garmin', subject: 'user', event: 'delete' });
+        promWebhookCounter.labels({ vendor: 'garmin', subject: 'user', event: 'delete' }).inc();
       } catch {
         promWebhookErrorsCounter.labels({ vendor: 'garmin', cause: 'processing_failed' }).inc(1);
       }
