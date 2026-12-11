@@ -3,7 +3,7 @@
 # is created by the tests (test/environment/s3-global-setup.ts).
 services:
   s3:
-    image: ghcr.io/scality/cloudserver:9.6.3@sha256:f2866fb05f4906118b4d9a16bae7a8cc76fb444b59e40328b23d90d376f48209
+    image: ghcr.io/scality/cloudserver:9.6.5@sha256:b180b53a1f4e12e7643afa927d48722d965368fc44151ab3ad6ed42e0e023d57
     environment:
       S3BACKEND: mem
       REMOTE_MANAGEMENT_DISABLE: '1'
