@@ -39,7 +39,7 @@
   },
   "homepage": "https://github.com/c2corg/c2c_tracking#readme",
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1189.0",
+    "@aws-sdk/client-s3": "3.1194.0",
     "@c2corg/fit-parser-extract-geometry": "2.0.0",
     "@keyv/redis": "6.2.0",
     "@mapbox/polyline": "1.2.1",
@@ -86,7 +86,7 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-import-resolver-typescript": "4.4.6",
-    "eslint-plugin-import-x": "4.20.0",
+    "eslint-plugin-import-x": "4.20.3",
     "eslint-plugin-n": "18.6.0",
     "eslint-plugin-security": "4.2.1",
     "globals": "17.15.0",
@@ -96,11 +96,11 @@
     "node-mocks-http": "1.18.1",
     "passport-custom": "1.2.1",
     "pino-pretty": "13.2.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "supertest": "7.3.2",
     "type-fest": "6.0.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "vitest": "5.1.2"
   },
   "overrides": {
