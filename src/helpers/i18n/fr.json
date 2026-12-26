@@ -1968,121 +1968,121 @@
     "string": "Zumba"
   },
   "boatfishing": {
-    "string": "Boat fishing"
+    "string": "Pêche en bateau"
   },
   "boatflyfishing": {
-    "string": "Boat fly fishing"
+    "string": "Pêche à la mouche en bateau"
   },
   "customsportindoor": {
-    "string": "Custom indoor sport"
+    "string": "Sport en salle personnalisé"
   },
   "customsportoutdoor": {
-    "string": "Custom outdoor sport"
+    "string": "Sport outdoor personnalisé"
   },
   "emountainbike": {
-    "string": "E-mountain bike"
+    "string": "VTT électrique"
   },
   "gravelbike": {
-    "string": "Gravel bike"
+    "string": "Vélo gravel"
   },
   "inshorefishing": {
-    "string": "Inshore fishing"
+    "string": "Pêche côtière"
   },
   "mixedtraining": {
-    "string": "Mixed training"
+    "string": "Entraînement mixte"
   },
   "mountainbike": {
-    "string": "Mountain bike"
+    "string": "VTT"
   },
   "multipitch": {
-    "string": "Multi-pitch climbing"
+    "string": "Escalade en voie"
   },
   "offshorefishing": {
-    "string": "Offshore fishing"
+    "string": "Pêche au large"
   },
   "outdoorclimb": {
-    "string": "Outdoor climb"
+    "string": "Escalade en extérieur"
   },
   "outdoorclimbing": {
-    "string": "Outdoor climbing"
+    "string": "Escalade en extérieur"
   },
   "shorefishing": {
-    "string": "Shore fishing"
+    "string": "Pêche à pied"
   },
   "shoreflyfishing": {
-    "string": "Shore fly fishing"
+    "string": "Pêche à la mouche à pied"
   },
   "stairclimber": {
-    "string": "Stair climber"
+    "string": "Simulateur d'escalier"
   },
   "surffishing": {
-    "string": "Surf fishing"
+    "string": "Pêche en bord de mer"
   },
   "calisthenics": {
-    "string": "Calisthenics"
+    "string": "Callisthénie"
   },
   "chores": {
-    "string": "Chores"
+    "string": "Corvées"
   },
   "classicskiing": {
-    "string": "Classic skiing"
+    "string": "Ski de fond classique"
   },
   "ebiking": {
-    "string": "E-biking"
+    "string": "Vélo électrique"
   },
   "emtb": {
-    "string": "E-MTB"
+    "string": "VTTAE"
   },
   "handcycling": {
-    "string": "Hand cycling"
+    "string": "Vélo à main"
   },
   "meditation": {
-    "string": "Meditation"
+    "string": "Méditation"
   },
   "mermaiding": {
-    "string": "Mermaiding"
+    "string": "Natation sirène"
   },
   "motorsports": {
-    "string": "Motorsports"
+    "string": "Sport mécanique"
   },
   "skateskiing": {
-    "string": "Skate skiing"
+    "string": "Ski de fond skating"
   },
   "skimountaineering": {
-    "string": "Ski mountaineering"
+    "string": "Ski-alpinisme"
   },
   "splitboarding": {
-    "string": "Splitboarding"
+    "string": "Snowboard de randonnée"
   },
   "trackandfield": {
-    "string": "Track and field"
+    "string": "Athlétisme"
   },
   "verticalrunning": {
-    "string": "Vertical running"
+    "string": "Course verticale"
   },
   "wheelchairsport": {
-    "string": "Wheelchair sport"
+    "string": "Course en fauteuil"
   },
   "dance": {
-    "string": "Dance"
+    "string": "Danse"
   },
   "physicaltherapy": {
-    "string": "Physical therapy"
+    "string": "Kinésithérapie"
   },
   "agility": {
-    "string": "Agility"
+    "string": "Agilité canine"
   },
   "beachtennis": {
-    "string": "Beach tennis"
+    "string": "Tennis de plage"
   },
   "esports": {
     "string": "Esports"
   },
   "fitnessboxing": {
-    "string": "Fitness boxing"
+    "string": "Fitboxing "
   },
   "fitnessracing": {
-    "string": "Fitness racing"
+    "string": "Course de fitness"
   },
   "gravel": {
     "string": "Gravel"
@@ -2091,133 +2091,133 @@
     "string": "Kickbike"
   },
   "obstaclecourseracing": {
-    "string": "Obstacle course racing"
+    "string": "Course d'obstacles"
   },
   "parasportshandcycling": {
-    "string": "Hand cycling"
+    "string": "Vélo à main"
   },
   "parasportssledhockey": {
-    "string": "Sled hockey"
+    "string": "Hockey sur luge"
   },
   "parasportswaterskiing": {
-    "string": "Para water skiing"
+    "string": "Para-ski nautique"
   },
   "parasportswheelchairbasketball": {
-    "string": "Wheelchair basketball"
+    "string": "Basket fauteuil"
   },
   "parasportswheelchairtennis": {
-    "string": "Wheelchair tennis"
+    "string": "Tennis fauteuil"
   },
   "ringette": {
-    "string": "Ringette"
+    "string": "Ringuette"
   },
   "rucking": {
-    "string": "Rucking"
+    "string": "Marche lestée"
   },
   "shootingsportindoor": {
-    "string": "Indoor shooting"
+    "string": "Tir en intérieur"
   },
   "shootingsportoutdoor": {
-    "string": "Outdoor shooting"
+    "string": "Tir en extérieur"
   },
   "skierg": {
-    "string": "SkiErg"
+    "string": "Ski trainer"
   },
   "stairworkout": {
-    "string": "Stair workout"
+    "string": "Séance d'escaliers"
   },
   "ultimate": {
     "string": "Ultimate"
   },
   "backcountrysnowboarding": {
-    "string": "Backcountry snowboarding"
+    "string": "Surf de randonnée"
   },
   "biketoruntransitionv2": {
-    "string": "Bike to run transition"
+    "string": "Transition entre vélo et course à pied"
   },
   "boatingv2": {
     "string": "Navigation à la voile"
   },
   "crosscountryclassicskiing": {
-    "string": "Classic cross-country skiing"
+    "string": "Ski de fond classique"
   },
   "discgolf": {
-    "string": "Disc golf"
+    "string": "Discogolf "
   },
   "ebikefitness": {
-    "string": "E-bike"
+    "string": "Vélo électrique"
   },
   "ebikemountain": {
-    "string": "E-mountain bike"
+    "string": "VTT électrique"
   },
   "fishingv2": {
     "string": "Pêche"
   },
   "indoorhandcycling": {
-    "string": "Indoor handcycling"
+    "string": "Vélo à bras en salle"
   },
   "kayakingv2": {
     "string": "Kayak"
   },
   "kiteboarding": {
-    "string": "Kiteboarding"
+    "string": "Kitesurf"
   },
   "kiteboardingv2": {
-    "string": "Kiteboarding"
+    "string": "Kitesurf"
   },
   "mixedmartialarts": {
-    "string": "Mixed martial arts"
+    "string": "Arts martiaux mixtes"
   },
   "multigasdiving": {
-    "string": "Multi-gas diving"
+    "string": "Plongée multi-gaz"
   },
   "offshoregrindingv2": {
-    "string": "Offshore grinding"
+    "string": "Moulinage au large"
   },
   "onshoregrindingv2": {
-    "string": "Onshore grinding"
+    "string": "Moulinage à terre"
   },
   "paddlingv2": {
     "string": "Canoë Kayak"
   },
   "parasports": {
-    "string": "Para sports"
+    "string": "Para-sports"
   },
   "platformtennis": {
-    "string": "Platform tennis"
+    "string": "Tennis sur plateforme"
   },
   "racketsports": {
-    "string": "Racket sports"
+    "string": "Sports de raquettes"
   },
   "racqutball": {
     "string": "Racquetball"
   },
   "resortskiing": {
-    "string": "Resort skiing"
+    "string": "Ski en station"
   },
   "rowingv2": {
     "string": "Aviron"
   },
   "runtobiketransitionv2": {
-    "string": "Run to bike transition"
+    "string": "Transition entre course à pied et vélo"
   },
   "sailingv2": {
     "string": "Voile"
   },
   "singlegasdiving": {
-    "string": "Single-gas diving"
+    "string": "Plongée monogaz"
   },
   "standuppaddleboardingv2": {
-    "string": "Stand up paddleboarding"
+    "string": "Stand up paddle"
   },
   "surfingv2": {
     "string": "Surf"
   },
   "swimtobiketransitionv2": {
-    "string": "Swim to bike transition"
+    "string": "Transition entre natation et vélo"
   },
   "teamsports": {
-    "string": "Team sports"
+    "string": "Sports d'équipe"
   },
   "tennisv2": {
     "string": "Tennis"
@@ -2226,19 +2226,19 @@
     "string": "Transition"
   },
   "ultimatedisc": {
-    "string": "Ultimate disc"
+    "string": "Ultimate frisbee"
   },
   "wakeboardingv2": {
     "string": "Wakeboard"
   },
   "wheelchairpushrun": {
-    "string": "Wheelchair push run"
+    "string": "Course en fauteuil roulant"
   },
   "wheelchairpushwalk": {
-    "string": "Wheelchair push walk"
+    "string": "Promenade en fauteuil roulant"
   },
   "whitewaterraftingv2": {
-    "string": "Whitewater rafting"
+    "string": "Rafting en eaux vives"
   },
   "windsurfingv2": {
     "string": "Planche à voile"
