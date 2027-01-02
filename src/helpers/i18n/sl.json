@@ -1968,28 +1968,28 @@
     "string": "Zumba"
   },
   "boatfishing": {
-    "string": "Boat fishing"
+    "string": "Ribolov s čolna"
   },
   "boatflyfishing": {
-    "string": "Boat fly fishing"
+    "string": "Muharjenje s čolna"
   },
   "customsportindoor": {
-    "string": "Custom indoor sport"
+    "string": "Lasten šport v dvorani"
   },
   "customsportoutdoor": {
-    "string": "Custom outdoor sport"
+    "string": "Lasten šport na prostem"
   },
   "emountainbike": {
-    "string": "E-mountain bike"
+    "string": "Električno gorsko kolo"
   },
   "gravelbike": {
-    "string": "Gravel bike"
+    "string": "Gravel kolo"
   },
   "inshorefishing": {
-    "string": "Inshore fishing"
+    "string": "Obalni ribolov"
   },
   "mixedtraining": {
-    "string": "Mixed training"
+    "string": "Mešana vadba"
   },
   "mountainbike": {
     "string": "Gorsko kolesarjenje"
@@ -1998,7 +1998,7 @@
     "string": "Večraztežajno plezanje"
   },
   "offshorefishing": {
-    "string": "Offshore fishing"
+    "string": "Ribolov na odprtem morju"
   },
   "outdoorclimb": {
     "string": "Smer v skali"
@@ -2007,58 +2007,58 @@
     "string": "Plezanje v skali"
   },
   "shorefishing": {
-    "string": "Shore fishing"
+    "string": "Ribolov z obale"
   },
   "shoreflyfishing": {
-    "string": "Shore fly fishing"
+    "string": "Muharjenje z obale"
   },
   "stairclimber": {
-    "string": "Stair climber"
+    "string": "Stopniščni trenažer"
   },
   "surffishing": {
-    "string": "Surf fishing"
+    "string": "Ribolov v obalnih valovih"
   },
   "calisthenics": {
-    "string": "Calisthenics"
+    "string": "Kalistenika"
   },
   "chores": {
-    "string": "Chores"
+    "string": "Hišna opravila"
   },
   "classicskiing": {
-    "string": "Classic skiing"
+    "string": "Smučarski tek v klasični tehniki"
   },
   "ebiking": {
-    "string": "E-biking"
+    "string": "Kolesarjenje z električnim kolesom"
   },
   "emtb": {
-    "string": "E-MTB"
+    "string": "Električni MTB"
   },
   "handcycling": {
-    "string": "Hand cycling"
+    "string": "Ročno kolesarjenje"
   },
   "meditation": {
     "string": "Meditacija"
   },
   "mermaiding": {
-    "string": "Mermaiding"
+    "string": "Plavanje s plavutjo morske deklice"
   },
   "motorsports": {
-    "string": "Motorsports"
+    "string": "Motošport"
   },
   "skateskiing": {
-    "string": "Skate skiing"
+    "string": "Smučarski tek v drsalni tehniki"
   },
   "skimountaineering": {
-    "string": "Ski mountaineering"
+    "string": "Turno smučanje"
   },
   "splitboarding": {
     "string": "Splitboarding"
   },
   "trackandfield": {
-    "string": "Track and field"
+    "string": "Atletika"
   },
   "verticalrunning": {
-    "string": "Vertical running"
+    "string": "Vertikalni tek"
   },
   "wheelchairsport": {
     "string": "Športi na invalidskih vozičkih"
@@ -2067,22 +2067,22 @@
     "string": "Ples"
   },
   "physicaltherapy": {
-    "string": "Physical therapy"
+    "string": "Fizioterapija"
   },
   "agility": {
     "string": "Agility"
   },
   "beachtennis": {
-    "string": "Beach tennis"
+    "string": "Tenis na mivki"
   },
   "esports": {
-    "string": "Esports"
+    "string": "E-šport"
   },
   "fitnessboxing": {
-    "string": "Fitness boxing"
+    "string": "Fitnes boks"
   },
   "fitnessracing": {
-    "string": "Fitness racing"
+    "string": "Fitnes tekmovanje"
   },
   "gravel": {
     "string": "Gravel"
@@ -2091,16 +2091,16 @@
     "string": "Kickbike"
   },
   "obstaclecourseracing": {
-    "string": "Obstacle course racing"
+    "string": "Tek čez ovire"
   },
   "parasportshandcycling": {
-    "string": "Hand cycling"
+    "string": "Ročno kolesarjenje"
   },
   "parasportssledhockey": {
-    "string": "Sled hockey"
+    "string": "Hokej na sankah"
   },
   "parasportswaterskiing": {
-    "string": "Para water skiing"
+    "string": "Parasmučanje na vodi"
   },
   "parasportswheelchairbasketball": {
     "string": "Košarka na vozičkih"
@@ -2112,70 +2112,70 @@
     "string": "Ringette"
   },
   "rucking": {
-    "string": "Rucking"
+    "string": "Hoja z obteženim nahrbtnikom"
   },
   "shootingsportindoor": {
-    "string": "Indoor shooting"
+    "string": "Dvoransko strelstvo"
   },
   "shootingsportoutdoor": {
-    "string": "Outdoor shooting"
+    "string": "Strelstvo na prostem"
   },
   "skierg": {
     "string": "SkiErg"
   },
   "stairworkout": {
-    "string": "Stair workout"
+    "string": "Vadba na stopnicah"
   },
   "ultimate": {
     "string": "Ultimate"
   },
   "backcountrysnowboarding": {
-    "string": "Backcountry snowboarding"
+    "string": "Turno deskanje na snegu"
   },
   "biketoruntransitionv2": {
-    "string": "Bike to run transition"
+    "string": "Menjava s kolesa na tek"
   },
   "boatingv2": {
     "string": "Boating"
   },
   "crosscountryclassicskiing": {
-    "string": "Classic cross-country skiing"
+    "string": "Klasični smučarski tek"
   },
   "discgolf": {
-    "string": "Disc golf"
+    "string": "Disk golf"
   },
   "ebikefitness": {
-    "string": "E-bike"
+    "string": "Električno kolo"
   },
   "ebikemountain": {
-    "string": "E-mountain bike"
+    "string": "Električno gorsko kolo"
   },
   "fishingv2": {
     "string": "Fishing"
   },
   "indoorhandcycling": {
-    "string": "Indoor handcycling"
+    "string": "Dvoransko ročno kolesarjenje"
   },
   "kayakingv2": {
     "string": "Kayaking"
   },
   "kiteboarding": {
-    "string": "Kiteboarding"
+    "string": "Kajtanje"
   },
   "kiteboardingv2": {
-    "string": "Kiteboarding"
+    "string": "Kajtanje"
   },
   "mixedmartialarts": {
-    "string": "Mixed martial arts"
+    "string": "Mešane borilne veščine"
   },
   "multigasdiving": {
-    "string": "Multi-gas diving"
+    "string": "Potapljanje z več plini"
   },
   "offshoregrindingv2": {
-    "string": "Offshore grinding"
+    "string": "Grinding na odprtem morju"
   },
   "onshoregrindingv2": {
-    "string": "Onshore grinding"
+    "string": "Grinding na kopnem"
   },
   "paddlingv2": {
     "string": "Paddling"
@@ -2184,40 +2184,40 @@
     "string": "Parašporti"
   },
   "platformtennis": {
-    "string": "Platform tennis"
+    "string": "Ploščadni tenis"
   },
   "racketsports": {
-    "string": "Racket sports"
+    "string": "Športi z loparji"
   },
   "racqutball": {
     "string": "Racquetball"
   },
   "resortskiing": {
-    "string": "Resort skiing"
+    "string": "Smučanje na smučišču"
   },
   "rowingv2": {
     "string": "Rowing"
   },
   "runtobiketransitionv2": {
-    "string": "Run to bike transition"
+    "string": "Menjava s teka na kolo"
   },
   "sailingv2": {
     "string": "Sailing"
   },
   "singlegasdiving": {
-    "string": "Single-gas diving"
+    "string": "Potapljanje z enim plinom"
   },
   "standuppaddleboardingv2": {
-    "string": "Stand up paddleboarding"
+    "string": "Veslanje stoje na deski"
   },
   "surfingv2": {
     "string": "Surfing"
   },
   "swimtobiketransitionv2": {
-    "string": "Swim to bike transition"
+    "string": "Menjava s plavanja na kolo"
   },
   "teamsports": {
-    "string": "Team sports"
+    "string": "Ekipni športi"
   },
   "tennisv2": {
     "string": "Tennis"
@@ -2226,19 +2226,19 @@
     "string": "Transition"
   },
   "ultimatedisc": {
-    "string": "Ultimate disc"
+    "string": "Ultimate frizbi"
   },
   "wakeboardingv2": {
     "string": "Wakeboarding"
   },
   "wheelchairpushrun": {
-    "string": "Wheelchair push run"
+    "string": "Tek na invalidskem vozičku"
   },
   "wheelchairpushwalk": {
-    "string": "Wheelchair push walk"
+    "string": "Hoja na invalidskem vozičku"
   },
   "whitewaterraftingv2": {
-    "string": "Whitewater rafting"
+    "string": "Rafting na divjih vodah"
   },
   "windsurfingv2": {
     "string": "Windsurfing"
